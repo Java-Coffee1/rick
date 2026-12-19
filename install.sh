@@ -15,31 +15,40 @@ DEF_AUTO=45
 CANONICAL_URL="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 DEF_URL="$CANONICAL_URL"
 
-ensure_whiptail() {
-    if command -v whiptail >/dev/null 2>&1; then
-        return
-    fi
-    echo "whiptail not found (needed for the config menu)."
-    read -r -p "Install it now via 'sudo pacman -S --needed libnewt'? [y/N] " reply
-    if [[ "$reply" =~ ^[Yy]$ ]]; then
-        sudo pacman -S --needed libnewt
-    else
-        echo "Cannot continue without whiptail. Aborting." >&2
-        exit 1
-    fi
+# Arch packages this project needs: fakeroot to let makepkg build the
+# package, libnewt for the whiptail menu, and the package's own runtime
+# deps (python/tk/mpv/yt-dlp) so install.sh works even before makepkg -si
+# has pulled them in via the PKGBUILD.
+REQUIRED_PKGS=(fakeroot libnewt python tk mpv yt-dlp)
+
+missing_pkgs() {
+    local pkg missing=()
+    for pkg in "${REQUIRED_PKGS[@]}"; do
+        pacman -Qi "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
+    done
+    printf '%s\n' "${missing[@]}"
 }
 
-ensure_yt_dlp() {
-    if command -v yt-dlp >/dev/null 2>&1; then
-        return 0
+ensure_dependencies() {
+    if ! command -v pacman >/dev/null 2>&1; then
+        echo "pacman not found; this script is meant for Arch Linux." >&2
+        exit 1
     fi
-    echo "yt-dlp not found (needed to pre-download the video)."
-    read -r -p "Install it now via 'sudo pacman -S --needed yt-dlp'? [y/N] " reply
+
+    local missing
+    mapfile -t missing < <(missing_pkgs)
+    if [[ ${#missing[@]} -eq 0 ]]; then
+        echo "All required packages already installed (${REQUIRED_PKGS[*]})."
+        return
+    fi
+
+    echo "Missing Arch packages: ${missing[*]}"
+    read -r -p "Install them now via 'sudo pacman -S --needed ${missing[*]}'? [y/N] " reply
     if [[ "$reply" =~ ^[Yy]$ ]]; then
-        sudo pacman -S --needed yt-dlp
-        return 0
+        sudo pacman -S --needed "${missing[@]}"
+    else
+        echo "Continuing without them; the menu or video download may fail." >&2
     fi
-    return 1
 }
 
 # Downloads the canonical rickroll once into $DATA_DIR so playback never
@@ -54,8 +63,8 @@ maybe_download_video() {
         # user already pointed video_url at something custom; leave it alone
         return 1
     fi
-    if ! ensure_yt_dlp; then
-        echo "Skipping download; will stream from YouTube at pop-up time instead." >&2
+    if ! command -v yt-dlp >/dev/null 2>&1; then
+        echo "yt-dlp not available; will stream from YouTube at pop-up time instead." >&2
         return 1
     fi
 
@@ -85,7 +94,12 @@ read_ini_value() {
 }
 
 main() {
-    ensure_whiptail
+    ensure_dependencies
+
+    if ! command -v whiptail >/dev/null 2>&1; then
+        echo "whiptail is still missing; cannot show the config menu. Aborting." >&2
+        exit 1
+    fi
 
     local min max vol auto url
     min=$(read_ini_value min_interval_minutes "$DEF_MIN")
