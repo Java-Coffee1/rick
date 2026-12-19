@@ -27,7 +27,11 @@ missing_pkgs() {
     for pkg in "${REQUIRED_PKGS[@]}"; do
         pacman -Qi "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
     done
-    printf '%s\n' "${missing[@]}"
+    # printf with zero args still runs its format once, emitting a blank
+    # line that mapfile would turn into a bogus "" entry; skip it instead.
+    if [[ ${#missing[@]} -gt 0 ]]; then
+        printf '%s\n' "${missing[@]}"
+    fi
 }
 
 ensure_dependencies() {
