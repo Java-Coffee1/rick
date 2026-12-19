@@ -3,6 +3,8 @@ set -euo pipefail
 
 CONFIG_DIR="$HOME/.config/rickroll-popup"
 CONFIG_PATH="$CONFIG_DIR/config.ini"
+DATA_DIR="$HOME/.local/share/rickroll-popup"
+VIDEO_PATH="$DATA_DIR/rickroll.mp4"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Hardcoded fallback defaults (mirrors config.ini.example / rickroll-popup.py)
@@ -10,7 +12,8 @@ DEF_MIN=20
 DEF_MAX=90
 DEF_VOL=70
 DEF_AUTO=45
-DEF_URL="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+CANONICAL_URL="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+DEF_URL="$CANONICAL_URL"
 
 ensure_whiptail() {
     if command -v whiptail >/dev/null 2>&1; then
@@ -24,6 +27,47 @@ ensure_whiptail() {
         echo "Cannot continue without whiptail. Aborting." >&2
         exit 1
     fi
+}
+
+ensure_yt_dlp() {
+    if command -v yt-dlp >/dev/null 2>&1; then
+        return 0
+    fi
+    echo "yt-dlp not found (needed to pre-download the video)."
+    read -r -p "Install it now via 'sudo pacman -S --needed yt-dlp'? [y/N] " reply
+    if [[ "$reply" =~ ^[Yy]$ ]]; then
+        sudo pacman -S --needed yt-dlp
+        return 0
+    fi
+    return 1
+}
+
+# Downloads the canonical rickroll once into $DATA_DIR so playback never
+# needs to stream from YouTube or have a file manually dropped in place.
+maybe_download_video() {
+    local current_url="$1"
+
+    if [[ -f "$VIDEO_PATH" ]]; then
+        return 0
+    fi
+    if [[ "$current_url" != "$CANONICAL_URL" ]]; then
+        # user already pointed video_url at something custom; leave it alone
+        return 1
+    fi
+    if ! ensure_yt_dlp; then
+        echo "Skipping download; will stream from YouTube at pop-up time instead." >&2
+        return 1
+    fi
+
+    mkdir -p "$DATA_DIR"
+    echo "Downloading video with yt-dlp into $VIDEO_PATH ..."
+    if yt-dlp -f "best[ext=mp4]/best" -o "$VIDEO_PATH" "$CANONICAL_URL"; then
+        echo "Done."
+        return 0
+    fi
+    echo "Download failed; will stream from YouTube at pop-up time instead." >&2
+    rm -f "$VIDEO_PATH"
+    return 1
 }
 
 # Pull current values out of an existing config.ini, falling back to defaults.
@@ -49,6 +93,10 @@ main() {
     vol=$(read_ini_value volume "$DEF_VOL")
     auto=$(read_ini_value auto_close_seconds "$DEF_AUTO")
     url=$(read_ini_value video_url "$DEF_URL")
+
+    if maybe_download_video "$url"; then
+        url="$VIDEO_PATH"
+    fi
 
     while true; do
         local form_out
