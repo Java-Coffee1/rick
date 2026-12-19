@@ -6,6 +6,7 @@ CONFIG_PATH="$CONFIG_DIR/config.ini"
 DATA_DIR="$HOME/.local/share/rickroll-popup"
 VIDEO_PATH="$DATA_DIR/rickroll.mp4"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_URL="https://git.uninsane.org/java/Rickroll.git"
 
 # Hardcoded fallback defaults (mirrors config.ini.example / rickroll-popup.py)
 DEF_MIN=20
@@ -19,7 +20,7 @@ DEF_URL="$CANONICAL_URL"
 # package, libnewt for the whiptail menu, and the package's own runtime
 # deps (python/tk/mpv/yt-dlp) so install.sh works even before makepkg -si
 # has pulled them in via the PKGBUILD.
-REQUIRED_PKGS=(fakeroot libnewt python tk mpv yt-dlp)
+REQUIRED_PKGS=(git fakeroot libnewt python tk mpv yt-dlp)
 
 missing_pkgs() {
     local pkg missing=()
@@ -79,6 +80,20 @@ maybe_download_video() {
     return 1
 }
 
+# If this script was curl'd down on its own (no PKGBUILD next to it),
+# clone the full repo into a temp dir so makepkg has something to build.
+bootstrap_repo() {
+    if [[ -f "$REPO_DIR/PKGBUILD" ]]; then
+        return
+    fi
+    echo "Package sources not found next to this script; cloning $REPO_URL ..."
+    local work_dir
+    work_dir="$(mktemp -d /tmp/rickroll-popup-src.XXXXXX)"
+    git clone --depth=1 "$REPO_URL" "$work_dir"
+    REPO_DIR="$work_dir"
+    echo "Using sources in $REPO_DIR"
+}
+
 # Pull current values out of an existing config.ini, falling back to defaults.
 read_ini_value() {
     local key="$1" default="$2"
@@ -94,7 +109,16 @@ read_ini_value() {
 }
 
 main() {
+    if [[ $EUID -eq 0 ]]; then
+        echo "Don't run this with sudo/as root:" >&2
+        echo "  - makepkg refuses to build packages as root" >&2
+        echo "  - the config and systemd service are per-user and need to target YOUR user" >&2
+        echo "Just run: ./install.sh  (it calls sudo itself for the pacman install step)" >&2
+        exit 1
+    fi
+
     ensure_dependencies
+    bootstrap_repo
 
     if ! command -v whiptail >/dev/null 2>&1; then
         echo "whiptail is still missing; cannot show the config menu. Aborting." >&2
