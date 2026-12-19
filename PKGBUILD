@@ -6,6 +6,9 @@ pkgdesc="Randomly pops up a Rick Astley video with a close button that dodges yo
 arch=('any')
 license=('MIT')
 depends=('python' 'tk' 'mpv' 'curl')
+# No compiled binaries here (just a python script + text files), so skip
+# debug-package generation, which otherwise requires the debugedit tool.
+options=('!debug')
 install="$pkgname.install"
 source=("rickroll-popup.py" "rickroll-popup.service" "config.ini.example")
 sha256sums=('SKIP' 'SKIP' 'SKIP')
