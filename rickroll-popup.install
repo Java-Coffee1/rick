@@ -1,0 +1,26 @@
+post_install() {
+  cat <<'EOF'
+rickroll-popup installed.
+
+Enable it for your user session:
+  systemctl --user enable --now rickroll-popup.service
+
+Configure how often it pops up, the volume, and the video:
+  ~/.config/rickroll-popup/config.ini
+(created automatically with defaults the first time it runs)
+
+Disable it:
+  systemctl --user disable --now rickroll-popup.service
+
+Test a popup immediately without waiting:
+  rickroll-popup
+
+If the window never appears, your systemd --user session may be
+missing your display env vars. Try:
+  systemctl --user import-environment DISPLAY XAUTHORITY WAYLAND_DISPLAY
+EOF
+}
+
+post_upgrade() {
+  post_install
+}

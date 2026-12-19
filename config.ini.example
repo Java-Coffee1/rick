@@ -1,0 +1,15 @@
+[rickroll]
+; Minutes between pop-ups. Each cycle picks a random wait time between
+; min and max, so it never shows on a predictable schedule.
+min_interval_minutes = 20
+max_interval_minutes = 90
+
+; mpv's own volume (0-130). This does NOT touch your system/master volume.
+volume = 70
+
+; Seconds after which the popup auto-closes even if the close button
+; is never caught.
+auto_close_seconds = 45
+
+; What to play. Default is the obligatory one.
+video_url = https://www.youtube.com/watch?v=dQw4w9WgXcQ

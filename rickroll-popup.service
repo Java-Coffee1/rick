@@ -1,0 +1,9 @@
+[Unit]
+Description=Randomly pops up a Rick Astley video (rickroll prank)
+
+[Service]
+ExecStart=/usr/bin/rickroll-popup --daemon
+Restart=on-failure
+
+[Install]
+WantedBy=default.target
