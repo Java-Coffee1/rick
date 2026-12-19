@@ -9,6 +9,8 @@ Configure how often it pops up, the volume, and the video:
   ~/.config/rickroll-popup/config.ini
 (created automatically with defaults the first time it runs)
 
+Or re-run the repo's install.sh for a menu to tune these settings.
+
 Disable it:
   systemctl --user disable --now rickroll-popup.service
 
