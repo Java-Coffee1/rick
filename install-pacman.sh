@@ -32,7 +32,7 @@ if [[ ! -f "$CONFIG_PATH" ]]; then
 [rickroll]
 min_interval_minutes = 20
 max_interval_minutes = 90
-volume = 70
+volume = 130
 auto_close_seconds = 45
 video_url = https://www.youtube.com/watch?v=dQw4w9WgXcQ
 EOF

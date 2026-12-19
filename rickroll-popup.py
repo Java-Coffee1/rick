@@ -14,7 +14,7 @@ DEFAULT_EXAMPLE = "/usr/share/rickroll-popup/config.ini.example"
 DEFAULTS = {
     "min_interval_minutes": "20",
     "max_interval_minutes": "90",
-    "volume": "70",
+    "volume": "130",
     "auto_close_seconds": "45",
     "video_url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
 }
@@ -110,16 +110,22 @@ class Popup:
     def _start_video(self):
         try:
             wid = self.video_frame.winfo_id()
+            log_path = os.path.join(
+                os.path.expanduser("~/.local/share/rickroll-popup"), "mpv.log"
+            )
+            os.makedirs(os.path.dirname(log_path), exist_ok=True)
+            log_file = open(log_path, "wb")
             self.mpv_proc = subprocess.Popen(
                 [
                     "mpv",
                     f"--wid={wid}",
                     f"--volume={self.cfg['volume']}",
                     "--loop",
-                    "--really-quiet",
                     "--no-input-default-bindings",
                     self.cfg["video_url"],
-                ]
+                ],
+                stdout=log_file,
+                stderr=subprocess.STDOUT,
             )
         except FileNotFoundError:
             pass

@@ -1,7 +1,7 @@
 # Maintainer: you <you@example.com>
 pkgname=rickroll-popup
 pkgver=1.0.0
-pkgrel=1
+pkgrel=2
 pkgdesc="Randomly pops up a Rick Astley video with a close button that dodges your cursor"
 arch=('any')
 license=('MIT')

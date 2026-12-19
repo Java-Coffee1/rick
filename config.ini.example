@@ -5,7 +5,7 @@ min_interval_minutes = 20
 max_interval_minutes = 90
 
 ; mpv's own volume (0-130). This does NOT touch your system/master volume.
-volume = 70
+volume = 130
 
 ; Seconds after which the popup auto-closes even if the close button
 ; is never caught.

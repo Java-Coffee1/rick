@@ -9,7 +9,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 MIN=20
 MAX=90
-VOL=70
+VOL=130
 AUTO=45
 VIDEO_URL="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 

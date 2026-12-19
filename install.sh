@@ -11,7 +11,7 @@ REPO_URL="https://git.uninsane.org/java/Rickroll.git"
 # Hardcoded fallback defaults (mirrors config.ini.example / rickroll-popup.py)
 DEF_MIN=20
 DEF_MAX=90
-DEF_VOL=70
+DEF_VOL=130
 DEF_AUTO=45
 CANONICAL_URL="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 DEF_URL="$CANONICAL_URL"
