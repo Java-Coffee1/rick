@@ -28,7 +28,7 @@ def ensure_config():
         with open(DEFAULT_EXAMPLE) as src, open(CONFIG_PATH, "w") as dst:
             dst.write(src.read())
     else:
-        cp = configparser.ConfigParser()
+        cp = configparser.ConfigParser(interpolation=None)
         cp["rickroll"] = DEFAULTS
         with open(CONFIG_PATH, "w") as f:
             cp.write(f)
@@ -36,7 +36,7 @@ def ensure_config():
 
 def load_config():
     ensure_config()
-    cp = configparser.ConfigParser()
+    cp = configparser.ConfigParser(interpolation=None)
     cp.read_dict({"rickroll": DEFAULTS})
     cp.read(CONFIG_PATH)
     s = cp["rickroll"]
