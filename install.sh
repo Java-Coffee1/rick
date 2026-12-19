@@ -43,13 +43,8 @@ ensure_dependencies() {
         return
     fi
 
-    echo "Missing Arch packages: ${missing[*]}"
-    read -r -p "Install them now via 'sudo pacman -S --needed ${missing[*]}'? [y/N] " reply
-    if [[ "$reply" =~ ^[Yy]$ ]]; then
-        sudo pacman -S --needed "${missing[@]}"
-    else
-        echo "Continuing without them; the menu or video download may fail." >&2
-    fi
+    echo "Installing missing Arch packages: ${missing[*]}"
+    sudo pacman -S --needed "${missing[@]}"
 }
 
 # Downloads the canonical rickroll once into $DATA_DIR so playback never
@@ -179,20 +174,19 @@ video_url = $url
 EOF
     echo "Wrote $CONFIG_PATH"
 
-    if whiptail --title "Build and install" --yesno "Run 'makepkg -si' now to build and install the package? (will prompt for your sudo password)" 10 70; then
-        (cd "$REPO_DIR" && makepkg -si)
-    else
-        echo "Skipped build/install. Run 'makepkg -si' in $REPO_DIR when ready." >&2
-    fi
+    echo "Building and installing with makepkg -si ..."
+    (cd "$REPO_DIR" && makepkg -si --noconfirm)
 
-    if command -v systemctl >/dev/null 2>&1; then
-        if whiptail --title "Enable service" --yesno "Enable and start rickroll-popup.service now (systemctl --user)?" 10 70; then
-            systemctl --user enable --now rickroll-popup.service
-            echo "Service enabled. It'll pop up randomly every ${min}-${max} minutes."
-        else
-            echo "Skipped. Enable later with: systemctl --user enable --now rickroll-popup.service"
-        fi
+    systemctl --user import-environment DISPLAY XAUTHORITY WAYLAND_DISPLAY 2>/dev/null || true
+
+    if systemctl --user is-active --quiet rickroll-popup.service; then
+        systemctl --user restart rickroll-popup.service
+        echo "Service restarted with the new settings."
+    else
+        systemctl --user enable --now rickroll-popup.service
+        echo "Service enabled and started."
     fi
+    echo "It'll pop up randomly every ${min}-${max} minutes."
 }
 
 main "$@"
