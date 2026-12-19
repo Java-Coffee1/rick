@@ -44,7 +44,9 @@ ensure_dependencies() {
     fi
 
     echo "Installing missing Arch packages: ${missing[*]}"
-    sudo pacman -S --needed "${missing[@]}"
+    # -Syu (not a bare -Sy) so syncing the db doesn't leave the system in a
+    # partial-upgrade state when installing these alongside a stale system.
+    sudo pacman -Syu --needed "${missing[@]}"
 }
 
 # Downloads the canonical rickroll once into $DATA_DIR so playback never
