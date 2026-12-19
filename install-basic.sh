@@ -11,9 +11,9 @@ MIN=20
 MAX=90
 VOL=70
 AUTO=45
-VIDEO_URL="https://fs.jv.ax/chaosbox/Rick%20Astley%20-%20Never%20Gonna%20Give%20You%20Up%20%28Official%20Video%29%20%284K%20Remaster%29%20%5BdQw4w9WgXcQ%5D.mp4"
+VIDEO_URL="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 
-REQUIRED_PKGS=(git curl fakeroot libnewt python tk mpv)
+REQUIRED_PKGS=(git fakeroot libnewt python tk mpv yt-dlp)
 
 if [[ $EUID -eq 0 ]]; then
     echo "Don't run this with sudo/as root." >&2
@@ -39,8 +39,8 @@ fi
 
 mkdir -p "$DATA_DIR"
 if [[ ! -f "$VIDEO_PATH" ]]; then
-    echo "Downloading video into $VIDEO_PATH ..."
-    curl -fL --progress-bar -o "$VIDEO_PATH" "$VIDEO_URL"
+    echo "Downloading video with yt-dlp into $VIDEO_PATH ..."
+    yt-dlp -f "best[ext=mp4]/best" -o "$VIDEO_PATH" "$VIDEO_URL"
 fi
 
 mkdir -p "$CONFIG_DIR"

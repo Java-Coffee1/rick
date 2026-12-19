@@ -5,7 +5,7 @@ pkgrel=1
 pkgdesc="Randomly pops up a Rick Astley video with a close button that dodges your cursor"
 arch=('any')
 license=('MIT')
-depends=('python' 'tk' 'mpv' 'curl')
+depends=('python' 'tk' 'mpv' 'yt-dlp')
 # No compiled binaries here (just a python script + text files), so skip
 # debug-package generation, which otherwise requires the debugedit tool.
 options=('!debug')

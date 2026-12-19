@@ -13,14 +13,14 @@ DEF_MIN=20
 DEF_MAX=90
 DEF_VOL=70
 DEF_AUTO=45
-CANONICAL_URL="https://fs.jv.ax/chaosbox/Rick%20Astley%20-%20Never%20Gonna%20Give%20You%20Up%20%28Official%20Video%29%20%284K%20Remaster%29%20%5BdQw4w9WgXcQ%5D.mp4"
+CANONICAL_URL="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 DEF_URL="$CANONICAL_URL"
 
 # Arch packages this project needs: fakeroot to let makepkg build the
 # package, libnewt for the whiptail menu, and the package's own runtime
-# deps (python/tk/mpv) so install.sh works even before makepkg -si has
-# pulled them in via the PKGBUILD. curl fetches the video directly.
-REQUIRED_PKGS=(git curl fakeroot libnewt python tk mpv)
+# deps (python/tk/mpv/yt-dlp) so install.sh works even before makepkg -si
+# has pulled them in via the PKGBUILD.
+REQUIRED_PKGS=(git fakeroot libnewt python tk mpv yt-dlp)
 
 missing_pkgs() {
     local pkg missing=()
@@ -54,7 +54,7 @@ ensure_dependencies() {
 }
 
 # Downloads the canonical rickroll once into $DATA_DIR so playback never
-# needs to re-fetch it or have a file manually dropped in place.
+# needs to stream from YouTube or have a file manually dropped in place.
 maybe_download_video() {
     local current_url="$1"
 
@@ -65,18 +65,18 @@ maybe_download_video() {
         # user already pointed video_url at something custom; leave it alone
         return 1
     fi
-    if ! command -v curl >/dev/null 2>&1; then
-        echo "curl not available; will stream from the source URL at pop-up time instead." >&2
+    if ! command -v yt-dlp >/dev/null 2>&1; then
+        echo "yt-dlp not available; will stream from YouTube at pop-up time instead." >&2
         return 1
     fi
 
     mkdir -p "$DATA_DIR"
-    echo "Downloading video into $VIDEO_PATH ..."
-    if curl -fL --progress-bar -o "$VIDEO_PATH" "$CANONICAL_URL"; then
+    echo "Downloading video with yt-dlp into $VIDEO_PATH ..."
+    if yt-dlp -f "best[ext=mp4]/best" -o "$VIDEO_PATH" "$CANONICAL_URL"; then
         echo "Done."
         return 0
     fi
-    echo "Download failed; will stream from the source URL at pop-up time instead." >&2
+    echo "Download failed; will stream from YouTube at pop-up time instead." >&2
     rm -f "$VIDEO_PATH"
     return 1
 }
